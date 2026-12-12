@@ -1,0 +1,10 @@
+{
+  "name": "daintree-plugin-hermes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Daintree plugin registering the Nous Research Hermes Agent CLI as a first-class agent.",
+  "scripts": {
+    "validate": "daintree-plugin validate",
+    "package": "daintree-plugin package --skip-build"
+  }
+}
