@@ -1,0 +1,14 @@
+node_modules/
+*.dntr
+.git/
+.beads/
+.dolt/
+.gitignore
+.dntrignore
+package.json
+package-lock.json
+EVIDENCE.md
+SHA256SUMS
+.planning/
+audit-logs/
+.claude/

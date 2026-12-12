@@ -1,0 +1,10 @@
+node_modules/
+*.dntr
+SHA256SUMS
+package-lock.json
+.beads/
+.dolt/
+.doltrepo/
+.planning/
+audit-logs/
+.claude/
