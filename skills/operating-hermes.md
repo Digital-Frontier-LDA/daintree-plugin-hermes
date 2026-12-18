@@ -63,11 +63,11 @@ Node/React TUI exists behind `--tui` and is **not** what Daintree launches
 
 ## Worker preset (keyless Flynn)
 
-For a fleet worker, the launch is
-`hermes chat --cli --provider custom --base-url https://api.flynn.digitalfrontier.so -m qwen3.8-27b-thinking --reasoning high --accept-hooks`
-with the guard installed per the recipe in `ga-shared/handoffs/` and the Flynn
-key supplied at runtime by the host's reviewed helper (`key_env`/`key_cmd`),
-never by the plugin or argv.
+For a fleet worker, launch the `hermes-worker` agent, never `hermes`. Its launcher refuses to
+start unless the guard is installed exactly (recipe in `ga-shared/handoffs/`), fixes the
+provider, model and effort, and accepts only a first prompt or an explicit session id. A
+prompt that starts with a dash is refused. The Flynn key comes from the host's reviewed
+helper as `FLYNN_API_KEY`, never from the plugin or argv.
 
 ## Behavior and approvals
 

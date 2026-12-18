@@ -128,12 +128,10 @@ pinned** in the table above. **PASS.**
   "not allowlisted … skipped"; `:279-285` safe-mode/safe-worker skips registration; the
   doc `hooks.md:2312-2318` "a newly-added hook stays un-registered"). Pi gets the startup
   guarantee from its `-e` extension (a missing/broken extension makes Pi exit 1). The
-  **launch-time** guarantee is therefore carried by the **install recipe's launcher**
-  (`ga-shared/handoffs/hermes-guard-install-recipe.md`), which verifies the guard is
-  present, readable, hash-pinned, and allowlisted and **exits non-zero otherwise** before
-  starting `hermes`. That launcher check is **HELD** until proven in the heavy canary;
-  the recipe's launcher is staged as a sketch (its jq allowlist filter is finalized when
-  the recipe is committed to `ga-shared`).
+  **launch-time** guarantee is therefore carried by `guard/hermes-worker-launch.sh`, the
+  command of the plugin's second agent, `hermes-worker`. `test/worker-launch-check.sh` passes
+  19/19 on this Mac with a stub CLI (2026-12-18). **HELD:** the heavy canary, and real Hermes
+  loading the hook in its gateway process (`hermes_cli/main.py:2573-2578, 2635-2638`).
 - **`safe_worker_enabled()` caveat (noted, not a gap):** the guard fires for an ordinary
   worker — `safe_worker_enabled()` is true only for safe-mode/bypass workers
   (`agent/safe_worker_policy.py:45-49` `_bind_worker_config` keeps it False for ordinary
@@ -158,8 +156,8 @@ pinned** in the table above. **PASS.**
   The recipe's launcher refuses to start if the key is not set by the helper.
 - **Per-Mac setup recipe:** written in `ga-shared/handoffs/hermes-guard-install-recipe.md`
   (modeled on `pi-guard-install-recipe.md`): paths, the guard's sha256
-  (`a90ef6a5…`), mode `0444`, an idempotent `hooks:` registration + allowlist step, a
-  launch-time-fail-closed launcher, and a verification step. **HELD** — staged in-repo,
+  (`a90ef6a5…`), mode `0555`, the pinned worker config, the launch-time-fail-closed launcher, and a
+  verification step. **HELD** — staged in-repo,
   not yet run on the Pro (a `ga-shared` change is its own reviewed PR; `.dntrignore`
   keeps `ga-shared/` out of the package).
 - **Live model/effort check:** the recipe's verify step reads the effective model and

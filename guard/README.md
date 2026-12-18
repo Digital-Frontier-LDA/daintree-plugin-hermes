@@ -22,15 +22,11 @@ or unparseable output. This guard is that shell command.
 
 ## Launch
 
-```
-hermes chat --cli --provider custom --base-url https://api.flynn.digitalfrontier.so \
-  -m qwen3.8-27b-thinking --reasoning high --accept-hooks
-```
-
-The guard is **not** a launch flag — it is the `hooks: pre_tool_call:` config entry
-(allowlisted, see the install recipe in `ga-shared/handoffs/`). `--accept-hooks`
-auto-approves the guard's `(event, command)` pair for an unattended worker (no TTY
-prompt); it is the documented headless consent path (`shell_hooks.py` `_resolve_effective_accept`).
+Workers start with the plugin's `hermes-worker` agent. Its command is the launcher
+(`hermes-worker-launch.sh`, installed as `~/.local/bin/hermes-worker`), which checks the
+guard and `hermes-worker-config.yaml` by sha256, writes both the hook entry and its approval
+into its own profile, and only then starts Hermes. The plain `hermes` agent is for people
+and is not guarded.
 
 ## What it refuses
 
@@ -72,12 +68,8 @@ log), and the CLI runs on — unguarded. The shell-hook mechanism is per-tool-ca
 fail-closed only.
 
 Therefore the **launch-time** fail-closed (don't start a worker without the guard) is
-carried by the per-Mac install recipe / its launcher, not by the manifest or the hook:
-the recipe (a) pins the guard file by sha256 and makes it `0444`, (b) allowlists the
-`(event, command)` pair, and (c) its launch wrapper verifies the guard is present,
-readable, and allowlisted and exits non-zero otherwise — so a worker is never started
-without it. This launcher check is a recipe responsibility, to be proven in the
-heavy canary, and is marked **held** in `EVIDENCE.md`.
+carried by the launcher, not by the hook. `test/worker-launch-check.sh` proves it with a
+stub CLI; real Hermes is **held** for the live canary (see `EVIDENCE.md`).
 
 ## Known gaps (shared with the hook, kept for parity)
 
