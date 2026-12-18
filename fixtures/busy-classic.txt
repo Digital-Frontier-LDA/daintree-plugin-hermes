@@ -1,0 +1,3 @@
+
+❯ /skills search dev
+⏳ Searching skills...

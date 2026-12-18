@@ -1,0 +1,16 @@
+
+        ╔═══════════════════════════════════════════════════════╗
+        ║  ☤  Hermes Agent                                          ║
+        ║     Model: qwen3.8-27b-thinking   Provider: custom         ║
+        ║     Session: 20261216_103015_ab12cd     CWD: ~/work/demo   ║
+        ║     Context: 27,000 / 262,144 tokens                        ║
+        ╠═══════════════════════════════════════════════════════╣
+        ║  Tools                                                          ║
+        ║   💻 terminal   📖 read_file   ✍️ write_file                  ║
+        ║   🔧 patch      🔎 search_files                                ║
+        ║  Available Skills                                             ║
+        ║   dev      (3)   ops      (1)                                  ║
+        ║  4 tools  4 skills  /help for commands                         ║
+        ╚═══════════════════════════════════════════════════════╝
+
+❯ 

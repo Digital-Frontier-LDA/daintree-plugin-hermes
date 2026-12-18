@@ -1,0 +1,4 @@
+
+Resume this session with:
+  hermes --resume 20261216_103015_ab12cd
+  hermes -c "demo task"

@@ -1,0 +1,16 @@
+node_modules/
+*.dntr
+SHA256SUMS
+.git/
+.gitignore
+EVIDENCE.md
+fixtures/
+test/
+guard/
+ga-shared/
+package.json
+package-lock.json
+.planning/
+.claude/
+audit-logs/
+AGENTS.md
