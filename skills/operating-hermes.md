@@ -1,5 +1,5 @@
 ---
-description: How to operate the Nous Research Hermes Agent CLI (hermes) — launch, sessions, resume, models, flags, and the worker guard.
+description: How to operate the Nous Research Hermes Agent CLI (hermes) — launch, sessions, resume, models and flags.
 ---
 
 # Operating Hermes
@@ -61,13 +61,12 @@ Node/React TUI exists behind `--tui` and is **not** what Daintree launches
 - `-t/--toolsets A,B` — enable specific toolsets; `-s/--skills` — preload
   skills (repeatable).
 
-## Worker preset (keyless Flynn)
+## Workers
 
-For a fleet worker, launch the `hermes-worker` agent, never `hermes`. Its launcher refuses to
-start unless the guard is installed exactly (recipe in `ga-shared/handoffs/`), fixes the
-provider, model and effort, and accepts only a first prompt or an explicit session id. A
-prompt that starts with a dash is refused. The Flynn key comes from the host's reviewed
-helper as `FLYNN_API_KEY`, never from the plugin or argv.
+**Parked (D-20261218-267, bead daintree-plugin-pi-nkk).** Hermes is not offered as a worker CLI: a worker can
+switch off its own guard, and the launcher cannot vouch for the Hermes gateway that runs the
+turn. Do not start unattended workers with `hermes`; it is for people and is not guarded. The
+launcher is kept on the local branch `parked/hermes-worker-launcher`.
 
 ## Behavior and approvals
 
@@ -81,13 +80,8 @@ helper as `FLYNN_API_KEY`, never from the plugin or argv.
 
 ## Worker guard
 
-A guarded worker runs under the Hermes `pre_tool_call` shell hook
-(`guard/hermes-worker-guard.sh`): only the file tools and the judged `terminal`
-tool are allowed, the interpreter/test-runner/heavy/curl/wget deny list is
-enforced (a port of `ga-shared/policy/no-interpreter-hook.sh`), and any guard
-error refuses the call (fail-closed per tool call). See `guard/README.md` for
-what is and is not fail-closed, and the install recipe for the launch-time
-"never start unguarded" check.
+`guard/hermes-worker-guard.sh` is kept in the repo with its tests but is not installed or used.
+See `guard/README.md`.
 
 ## Closing a Hermes pane (matches Daintree close guidance / PR #8)
 

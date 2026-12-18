@@ -121,17 +121,16 @@ pinned** in the table above. **PASS.**
   non-zero-with-no-directive / unparseable stdout also blocks (`shell_hooks.py:589-620`).
   The tool allowlist is default-deny: only `read_file`, `write_file`, `patch`,
   `search_files` and the judged `terminal` are allowed.
-- **HELD — launch-time fail-closed.** The standard line *"a missing, unreadable or
+- **PARKED — launch-time fail-closed.** The standard line *"a missing, unreadable or
   corrupt guard stops the CLI before any model call"* is a **startup** guarantee. **Hermes
   has no startup fail-closed hook:** an unallowlisted / missing / malformed `hooks:` entry
   is *skipped with a warning* and the CLI runs on, unguarded (`shell_hooks.py:178-180`
   "not allowlisted … skipped"; `:279-285` safe-mode/safe-worker skips registration; the
   doc `hooks.md:2312-2318` "a newly-added hook stays un-registered"). Pi gets the startup
   guarantee from its `-e` extension (a missing/broken extension makes Pi exit 1). The
-  **launch-time** guarantee is therefore carried by `guard/hermes-worker-launch.sh`, the
-  command of the plugin's second agent, `hermes-worker`. `test/worker-launch-check.sh` passes
-  19/19 on this Mac with a stub CLI (2026-12-18). **HELD:** the heavy canary, and real Hermes
-  loading the hook in its gateway process (`hermes_cli/main.py:2573-2578, 2635-2638`).
+  plugin does not meet this line, so the worker is parked (D-20261218-267, bead
+  `daintree-plugin-pi-nkk`): an independent review also showed that a worker can switch off its own
+  guard, and that turns run in a gateway process no launcher here checks.
 - **`safe_worker_enabled()` caveat (noted, not a gap):** the guard fires for an ordinary
   worker — `safe_worker_enabled()` is true only for safe-mode/bypass workers
   (`agent/safe_worker_policy.py:45-49` `_bind_worker_config` keeps it False for ordinary
@@ -153,18 +152,8 @@ pinned** in the table above. **PASS.**
   `cli-config.yaml.example` key_cmd block) — mirroring the qwen worker's reviewed
   Keychain helper (`qwen-worker-settings.json` `apiKeyHelper`, which gates on
   `ANTHROPIC_BASE_URL`/`ANTHROPIC_MODEL` and reads `FLYNN_API_KEY` from the Keychain).
-  The recipe's launcher refuses to start if the key is not set by the helper.
-- **Per-Mac setup recipe:** written in `ga-shared/handoffs/hermes-guard-install-recipe.md`
-  (modeled on `pi-guard-install-recipe.md`): paths, the guard's sha256
-  (`a90ef6a5…`), mode `0555`, the pinned worker config, the launch-time-fail-closed launcher, and a
-  verification step. **HELD** — staged in-repo,
-  not yet run on the Pro (a `ga-shared` change is its own reviewed PR; `.dntrignore`
-  keeps `ga-shared/` out of the package).
-- **Live model/effort check:** the recipe's verify step reads the effective model and
-  reasoning effort from Hermes's **own screen** (the banner `Model:` line built by
-  `hermes_cli/banner.py:605` `_banner_left_lines`, rendered at `:709`, and `/reasoning`),
-  not only the flags.
-  **HELD** until the canary.
+  Nothing in Hermes reads `FLYNN_API_KEY` by itself, so the route needs a `providers:` entry.
+- **Per-Mac setup recipe and live model/effort check:** **PARKED** with the worker.
 
 ## 4. State, handback and close
 
@@ -247,7 +236,7 @@ written and parity is proven, but the heavy double-run is pending.
   and `SHA256SUMS` out of the package; the `.dntr` bundles exactly
   `plugin.json`, `icons/`, `skills/`, `README.md`, `LICENSE` (the plugin ships no
   executable code — Daintree reads the manifest and discovers the external `hermes`
-  binary; the guard is installed per the recipe, not bundled — same shape as the Pi plugin).
+  binary; the guard stays in the repo and is neither bundled nor installed).
 - **HELD (deterministic `.dntr`):** "two builds give the same sha256, `SHA256SUMS`
   committed at the tagged commit (hkzbqj)." **HELD** — requires a build (the
   `daintree-plugin` SDK runs on Linux/heavy, not this Mac).
@@ -260,7 +249,7 @@ written and parity is proven, but the heavy double-run is pending.
   `Jonathan Borduas <10748104+jobordu@users.noreply.github.com>`.
 - **HELD:** draft PR; heavy pre-run proof at the exact head (one push after); Sentinel
   FINAL + Codex/council delta review (agents never approve/dismiss/re-trigger/merge — the
-  GA merges); the **Pro canary** per the recipe (CLI starts with no human prompt; a real
+  GA merges); the **Pro canary** (CLI starts with no human prompt; a real
   small task completes through Flynn; `node`/`pip`/`curl` refused on screen; state +
   handback read correctly; RSS/CPU vs a Claude-Qwen worker; pane closed and exit
   verified). All **HELD** — none of these are performed in this handback (no push, no PR,
@@ -270,11 +259,9 @@ written and parity is proven, but the heavy double-run is pending.
 
 ## HELD / unproven (summary — what is NOT done yet)
 
-1. **§2 launch-time fail-closed** (never start a worker unguarded): carried by the
-   recipe's launcher, **HELD** until the canary proves it (Hermes has no startup
-   fail-closed hook — `shell_hooks.py:178-180,279-285`).
-2. **§3 keyless Flynn live check** (effective model/effort read from the CLI's own screen)
-   **and** the per-Mac recipe actually run on the Pro: **HELD**.
+1. **§2 guarded worker: PARKED** (D-20261218-267, bead `daintree-plugin-pi-nkk`). Reopen only with a
+   separate OS user or a sandbox, plus a concrete need.
+2. **§3 keyless Flynn preset:** **PARKED** with the worker.
 3. **§4 detection completeness** (a streaming-only turn may not register working) and the
    **state/handback canary proof** (working/waiting read correctly, done marker,
    `lastHandback`, screen saved): **HELD**.

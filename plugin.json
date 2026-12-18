@@ -3,7 +3,7 @@
   "name": "digitalfrontier.hermes",
   "version": "0.1.0",
   "displayName": "Hermes",
-  "description": "Registers the Nous Research Hermes Agent CLI (hermes, PyPI hermes-agent) as a first-class Daintree agent: named launch in the classic REPL (forced with --cli), source-grounded state detection, explicit session-id resume, first-prompt forms, off-PATH discovery and a fail-closed worker guard. Normal prompts and confirmations are preserved — no permission-bypass flags.",
+  "description": "Registers the Nous Research Hermes Agent CLI (hermes, PyPI hermes-agent) as a first-class Daintree agent: named launch in the classic REPL (forced with --cli), source-grounded state detection, explicit session-id resume, first-prompt forms, and off-PATH discovery. Normal prompts and confirmations are preserved — no permission-bypass flags.",
   "tagline": "Run the Nous Research Hermes Agent as a first-class Daintree agent.",
   "category": "ai",
   "authors": [{ "name": "Digital Frontier" }],
@@ -34,34 +34,6 @@
           "kind": "session-id",
           "args": ["--no-restore-cwd", "--resume", "{sessionId}"],
           "sessionIdPattern": "(?:^|\\n)[ \\t]*hermes --resume (\\d{8}_\\d{6}_[0-9a-f]{6})(?=[ \\t]*\\r?(?:\\n|$))",
-          "quitCommand": "/exit"
-        },
-        "initialPromptForm": {
-          "interactive": { "args": ["-q", "{prompt}"] },
-          "headless": { "args": ["-Q", "-q", "{prompt}"], "caveat": "exits-after-reply" }
-        }
-      },
-      {
-        "id": "hermes-worker",
-        "name": "Hermes Worker",
-        "command": "hermes-worker",
-        "color": "#FFD700",
-        "iconId": "./icons/hermes.svg",
-        "supportsContextInjection": false,
-        "nativePaths": ["~/.local/bin/hermes-worker"],
-        "executableNames": ["hermes-worker"],
-        "detection": {
-          "primaryPatterns": ["^⏳ .{2,}$"],
-          "bootCompletePatterns": ["Available Skills", "/help for commands"],
-          "promptPatterns": ["^\\s*❯[ \\t]*$"],
-          "primaryConfidence": 0.95,
-          "promptConfidence": 0.7,
-          "scanLineCount": 10
-        },
-        "resume": {
-          "kind": "session-id",
-          "args": ["--no-restore-cwd", "--resume", "{sessionId}"],
-          "sessionIdPattern": "(?:^|\\n)[ \\t]*hermes --resume (\\d{8}_\\d{6}_[0-9a-f]{6}) -p worker(?=[ \\t]*\\r?(?:\\n|$))",
           "quitCommand": "/exit"
         },
         "initialPromptForm": {

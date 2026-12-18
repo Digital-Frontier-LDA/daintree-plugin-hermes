@@ -22,11 +22,10 @@ or unparseable output. This guard is that shell command.
 
 ## Launch
 
-Workers start with the plugin's `hermes-worker` agent. Its command is the launcher
-(`hermes-worker-launch.sh`, installed as `~/.local/bin/hermes-worker`), which checks the
-guard and `hermes-worker-config.yaml` by sha256, writes both the hook entry and its approval
-into its own profile, and only then starts Hermes. The plain `hermes` agent is for people
-and is not guarded.
+**Parked (D-20261218-267, bead daintree-plugin-pi-nkk).** Hermes is not offered as a worker CLI: a worker can
+switch off its own guard, and the launcher cannot vouch for the Hermes gateway that runs the
+turn. Do not start unattended workers with `hermes`; it is for people and is not guarded. The
+launcher is kept on the local branch `parked/hermes-worker-launcher`.
 
 ## What it refuses
 
@@ -67,9 +66,7 @@ with a warning* (`shell_hooks.py` `register_from_config`, the "not allowlisted â
 log), and the CLI runs on â€” unguarded. The shell-hook mechanism is per-tool-call
 fail-closed only.
 
-Therefore the **launch-time** fail-closed (don't start a worker without the guard) is
-carried by the launcher, not by the hook. `test/worker-launch-check.sh` proves it with a
-stub CLI; real Hermes is **held** for the live canary (see `EVIDENCE.md`).
+Nothing covers that gap today, which is one reason the worker is parked (see Launch).
 
 ## Known gaps (shared with the hook, kept for parity)
 

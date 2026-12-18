@@ -46,25 +46,8 @@ test("has a tagline of <=120 chars and category in the allowed set", () => {
 
 // --- agent ---------------------------------------------------------
 const agents = manifest.contributes?.agents;
-test("contributes the normal agent and the guarded worker agent", () => {
-  assert.deepEqual(agents.map((a) => a.id), ["hermes", "hermes-worker"]);
-});
-test("the worker agent can only run the launcher (bare name, no fixed args, no bypass)", () => {
-  const w = agents[1];
-  assert.equal(w.command, "hermes-worker");
-  assert.deepEqual(w.nativePaths, ["~/.local/bin/hermes-worker"]);
-  assert.deepEqual(w.executableNames, ["hermes-worker"]);
-  assert.equal(w.args, undefined);
-  assert.equal(w.packages, undefined);
-  assert.equal(w.permissionBypassArgs, undefined);
-  assert.deepEqual(w.detection, agents[0].detection);
-  assert.deepEqual(w.initialPromptForm, agents[0].initialPromptForm);
-});
-test("the worker agent reads the profile-qualified resume hint Hermes prints", () => {
-  const re = new RegExp(agents[1].resume.sessionIdPattern);
-  assert.equal("\n  hermes --resume 20261216_103015_ab12cd -p worker\n".match(re)?.[1], "20261216_103015_ab12cd");
-  assert.equal(re.test("\n  hermes --resume 20261216_103015_ab12cd\n"), false);
-  assert.deepEqual(agents[1].resume.args, agents[0].resume.args);
+test("contributes exactly one agent, hermes (hermes-worker is parked: daintree-plugin-pi-nkk)", () => {
+  assert.deepEqual(agents.map((a) => a.id), ["hermes"]);
 });
 const agent = agents[0];
 

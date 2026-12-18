@@ -1,5 +1,0 @@
-hooks:
-  pre_tool_call:
-    - command: "~/.daintree/ga-shared/policy/hermes-worker-guard/hermes-worker-guard.sh"
-      fail_closed: true
-      timeout: 30
