@@ -1,44 +1,84 @@
 {
   "$schema": "https://raw.githubusercontent.com/daintreehq/daintree/65dbea3a71e9cf6dc4f312cea5387f400000689e/schemas/plugin.schema.json",
   "name": "digitalfrontier.hermes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Hermes",
-  "description": "Registers the Nous Research Hermes Agent CLI (hermes, PyPI hermes-agent) as a first-class Daintree agent: named launch in the classic REPL (forced with --cli), source-grounded state detection, explicit session-id resume, first-prompt forms, and off-PATH discovery. Normal prompts and confirmations are preserved — no permission-bypass flags.",
+  "description": "Registers the Nous Research Hermes Agent CLI (hermes, PyPI hermes-agent) as a first-class Daintree agent: named launch in the classic REPL (forced with --cli), source-grounded state detection, explicit session-id resume, first-prompt forms, and off-PATH discovery. Normal prompts and confirmations are preserved \u2014 no permission-bypass flags.",
   "tagline": "Run the Nous Research Hermes Agent as a first-class Daintree agent.",
   "category": "ai",
-  "authors": [{ "name": "Digital Frontier" }],
-  "engines": { "daintree": ">=0.50.0" },
-  "capabilities": ["agent:register"],
+  "authors": [
+    {
+      "name": "Digital Frontier"
+    }
+  ],
+  "engines": {
+    "daintree": ">=0.50.0"
+  },
+  "capabilities": [
+    "agent:register"
+  ],
   "contributes": {
     "agents": [
       {
         "id": "hermes",
         "name": "Hermes",
         "command": "hermes",
-        "args": ["chat", "--cli"],
+        "args": [
+          "chat",
+          "--cli"
+        ],
         "color": "#FFD700",
         "iconId": "./icons/hermes.svg",
         "supportsContextInjection": false,
-        "packages": { "pypi": "hermes-agent" },
-        "nativePaths": ["~/.local/bin/hermes"],
-        "executableNames": ["hermes"],
+        "packages": {
+          "pypi": "hermes-agent"
+        },
+        "nativePaths": [
+          "~/.local/bin/hermes"
+        ],
+        "executableNames": [
+          "hermes"
+        ],
         "detection": {
-          "primaryPatterns": ["^⏳ .{2,}$"],
-          "bootCompletePatterns": ["Available Skills", "/help for commands"],
-          "promptPatterns": ["^\\s*❯[ \\t]*$"],
+          "primaryPatterns": [
+            "^\u23f3 .{2,}$"
+          ],
+          "bootCompletePatterns": [
+            "Available Skills",
+            "/help for commands"
+          ],
+          "promptPatterns": [
+            "^\\s*\u276f[ \\t]*$"
+          ],
           "primaryConfidence": 0.95,
           "promptConfidence": 0.7,
           "scanLineCount": 10
         },
         "resume": {
           "kind": "session-id",
-          "args": ["--no-restore-cwd", "--resume", "{sessionId}"],
+          "args": [
+            "--no-restore-cwd",
+            "--resume",
+            "{sessionId}"
+          ],
           "sessionIdPattern": "(?:^|\\n)[ \\t]*hermes --resume (\\d{8}_\\d{6}_[0-9a-f]{6})(?=[ \\t]*\\r?(?:\\n|$))",
           "quitCommand": "/exit"
         },
         "initialPromptForm": {
-          "interactive": { "args": ["-q", "{prompt}"] },
-          "headless": { "args": ["-Q", "-q", "{prompt}"], "caveat": "exits-after-reply" }
+          "interactive": {
+            "args": [
+              "-q",
+              "{prompt}"
+            ]
+          },
+          "headless": {
+            "args": [
+              "-Q",
+              "-q",
+              "{prompt}"
+            ],
+            "caveat": "exits-after-reply"
+          }
         }
       }
     ],
@@ -47,7 +87,105 @@
         "id": "operating-hermes",
         "name": "Operating Hermes",
         "path": "./skills/operating-hermes.md",
-        "triggers": ["hermes", "hermes agent", "nous research hermes", "run hermes"]
+        "triggers": [
+          "hermes",
+          "hermes agent",
+          "nous research hermes",
+          "run hermes"
+        ]
+      }
+    ],
+    "recipes": [
+      {
+        "id": "probe",
+        "name": "Factory [hermes]: Probe: brownfield DoD state",
+        "showInEmptyState": true,
+        "terminals": [
+          {
+            "type": "terminal",
+            "title": "factory hermes probe",
+            "command": "harness2-factory probe --only hermes",
+            "exitBehavior": "keep"
+          }
+        ]
+      },
+      {
+        "id": "local",
+        "name": "Factory [hermes]: Local: pack+icon+install+preset+issue",
+        "showInEmptyState": false,
+        "terminals": [
+          {
+            "type": "terminal",
+            "title": "factory hermes local",
+            "command": "harness2-factory local --only hermes",
+            "exitBehavior": "keep"
+          }
+        ]
+      },
+      {
+        "id": "publish",
+        "name": "Factory [hermes]: Publish: commit+public+release+catalog",
+        "showInEmptyState": false,
+        "terminals": [
+          {
+            "type": "terminal",
+            "title": "factory hermes publish",
+            "command": "harness2-factory public --only hermes --allow-public",
+            "exitBehavior": "keep"
+          }
+        ]
+      },
+      {
+        "id": "upstream-sync",
+        "name": "Factory [hermes]: Upstream-sync: check latest shipped",
+        "showInEmptyState": false,
+        "terminals": [
+          {
+            "type": "terminal",
+            "title": "factory hermes upstream-sync",
+            "command": "harness2-factory upstream-sync --only hermes",
+            "exitBehavior": "keep"
+          }
+        ]
+      },
+      {
+        "id": "brownfield",
+        "name": "Factory [hermes]: Brownfield: doc-vs-code survey + beads grooming",
+        "showInEmptyState": false,
+        "terminals": [
+          {
+            "type": "terminal",
+            "title": "factory hermes brownfield",
+            "command": "harness2-factory brownfield run --only hermes",
+            "exitBehavior": "keep"
+          }
+        ]
+      },
+      {
+        "id": "release-loop",
+        "name": "Factory [hermes]: Release loop: groom->work->merge->cut->cleanup",
+        "showInEmptyState": false,
+        "terminals": [
+          {
+            "type": "terminal",
+            "title": "factory hermes release-loop",
+            "command": "harness2-factory release all --only hermes --allow-public",
+            "exitBehavior": "keep"
+          }
+        ]
+      },
+      {
+        "id": "report",
+        "name": "Factory [hermes]: Fleet report",
+        "showInEmptyState": false,
+        "terminals": [
+          {
+            "type": "terminal",
+            "title": "factory hermes report",
+            "command": "harness2-factory report",
+            "exitBehavior": "keep"
+          }
+        ]
       }
     ]
   }
