@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "daintree_plugin_hermes",
+  "project_id": "d162eb28-3d7a-453b-aaa8-2ef3718fccc7"
+}
