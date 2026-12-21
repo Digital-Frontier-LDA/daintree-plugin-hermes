@@ -141,7 +141,7 @@ pinned** in the table above. **PASS.**
 ## 3. Keyless Flynn / Qwen preset
 
 - **Provider/model/effort, no fallback:** `--provider custom --base-url
-  https://api.flynn.digitalfrontier.so -m qwen3.8-27b-thinking --reasoning high`
+  <your Flynn base URL> -m qwen3.8-27b-thinking --reasoning high`
   (`_parser.py:266-271,255-256,258-261`). Effort `high` is in the valid set
   (`none|minimal|low|medium|high|xhigh|max|ultra`, `_parser.py:259-261`). No fallback
   model is declared. Equivalent as a `config.yaml` `providers:` entry

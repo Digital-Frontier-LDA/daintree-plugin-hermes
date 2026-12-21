@@ -129,8 +129,8 @@ test("resume.kind is session-id with args holding {sessionId} exactly once", () 
   assert.equal((joined.match(/{sessionId}/g) || []).length, 1, "{sessionId} must appear exactly once");
 });
 test("resume.sessionIdPattern compiles as a JS regex with exactly one capture group", () => {
-  const re = new RegExp(r.sessionIdPattern);
-  const groups = (re.source.match(/\(/g) || []).length;
+  // Count real capture groups: (?:…) and (?=…) are not captures. The added empty alternative always matches.
+  const groups = new RegExp(`${r.sessionIdPattern}|`).exec("").length - 1;
   assert.equal(groups, 1, "exactly one capture group (the session id)");
   // The shape is <YYYYMMDD>_<HHMMSS>_<6 hex> per session_rules/session_ids.py.
   assert.match(r.sessionIdPattern, /\\d\{8\}_\\d\{6\}_\[0-9a-f\]\{6\}/);
