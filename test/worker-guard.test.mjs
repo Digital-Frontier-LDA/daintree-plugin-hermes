@@ -2,7 +2,7 @@
 //   node --test test/worker-guard.test.mjs
 //
 // The guard is a bash `pre_tool_call` hook, so the suite spawns it (bash + jq are
-// available on heavy) with a Hermes pre_tool_call payload on stdin and asserts the
+// required) with a Hermes pre_tool_call payload on stdin and asserts the
 // exit code: 0 = allow, 2 = refuse. This is the guard-parity suite: every case in
 // guard/cases.tsv must give the guard's verdict, and the tool allowlist plus the
 // fail-closed behaviour are each asserted by name.
@@ -10,10 +10,17 @@
 // The mutants in guard/mutants/ (no-denylist.sh, no-failclosed.sh) are run over the
 // same cases and MUST diverge from the real guard — that is what catches a weakened
 // guard (the mutation check).
+//
+// The guard needs jq and sets its own PATH, so a jq outside that PATH is never
+// found. P8_JQ (absolute path of an executable file named jq) names the jq to use;
+// without it the first jq on PATH is used, and no jq is a failure. That jq's
+// directory goes first in the PATH line of the in-memory script text, for the guard
+// and the mutants alike. The files do not change.
+//   P8_JQ=/abs/path/jq node --test test/worker-guard.test.mjs
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync, execFileSync } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { accessSync, constants, existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -22,8 +29,39 @@ const GUARD = path.join(here, "..", "guard", "hermes-worker-guard.sh");
 const CASES = path.join(here, "..", "guard", "cases.tsv");
 const MUTANTS = path.join(here, "..", "guard", "mutants");
 
+// The jq the guard will run: P8_JQ if set, else the first jq on PATH.
+function findJq(env) {
+  const usable = (p) => {
+    try {
+      accessSync(p, constants.X_OK);
+      return statSync(p).isFile();
+    } catch {
+      return false;
+    }
+  };
+  if (env.P8_JQ !== undefined) {
+    assert.ok(path.isAbsolute(env.P8_JQ) && path.basename(env.P8_JQ) === "jq" && usable(env.P8_JQ),
+      "P8_JQ must be the absolute path of an executable file named jq");
+    return env.P8_JQ;
+  }
+  const found = (env.PATH ?? "").split(path.delimiter).filter((d) => path.isAbsolute(d))
+    .map((d) => path.join(d, "jq")).find(usable);
+  assert.ok(found, "no jq found: set P8_JQ to its absolute path or put jq on PATH");
+  return found;
+}
+const JQ_DIR = path.dirname(findJq(process.env));
+// The directory becomes shell text, so only plain path characters are accepted.
+assert.match(JQ_DIR, /^\/[A-Za-z0-9._+/-]*$/, "jq directory has characters that are unsafe in the guard PATH");
+
+// Puts the jq directory first in the script's single PATH line.
+function withJqFirst(text) {
+  const line = /^PATH=(\/.*)$/gm;
+  assert.equal([...text.matchAll(line)].length, 1, "script must set PATH on exactly one line");
+  return text.replace(line, (_, dirs) => `PATH=${JQ_DIR}:${dirs}`);
+}
+
 function run(script, stdin) {
-  const r = spawnSync("bash", [script], { input: stdin, encoding: "utf8" });
+  const r = spawnSync("bash", ["-c", withJqFirst(readFileSync(script, "utf8"))], { input: stdin, encoding: "utf8" });
   return { code: r.status, stderr: r.stderr ?? "" };
 }
 const allow = (cmd) => JSON.stringify({ tool_name: "terminal", tool_input: { command: cmd } });
